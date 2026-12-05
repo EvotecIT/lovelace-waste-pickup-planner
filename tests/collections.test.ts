@@ -74,6 +74,31 @@ test("specific bin fields take precedence while existing category settings still
   assert.ok(duplicate.every(e => e.label === "Bio"));
 });
 
+test("bin pictures use the most specific override without changing other bins", () => {
+  const category = { type: "organic", picture: "/local/bins/organic.png" };
+  const bin = { type: "organic", source: "sensor.waste", label: "Small bio",
+    picture: "/local/bins/Kitchen%20waste.webp" };
+  const projected = project({ ...config, overrides: [category, bin] });
+  assert.equal(projected.find(event => event.label === "Small bio")?.picture, bin.picture);
+  assert.equal(projected.find(event => event.label === "Large bio")?.picture, category.picture);
+  const reset = project({ ...config, overrides: [category, { ...bin, picture: undefined }] });
+  assert.equal(reset.find(event => event.label === "Small bio")?.picture, category.picture);
+});
+
+test("picture overrides accept supported local images and reject external or escaped paths", () => {
+  for (const picture of ["/local/bins/Glass.png", "/local/bins/Papier%20blau.JPG", "/local/żółty.webp"]) {
+    assert.equal(validateConfig({ ...config, overrides: [{ type: "organic", picture }] }).overrides?.[0].picture, picture);
+  }
+  for (const picture of [
+    "https://example.test/bin.png", "//example.test/bin.png", "/api/camera_proxy/bin.png",
+    "data:image/png;base64,abc", "/local/../bin.png", "/local/%2E%2e/bin.png",
+    "/local/bins%2fother.png", "/local/%252e%252e/bin.png", "/local/bin.svg",
+    "/local/bins//bin.png", "/local/bin.png?x=1", "/local/bin.png#fragment",
+  ]) {
+    assert.throws(() => validateConfig({ ...config, overrides: [{ type: "organic", picture }] }), /local picture/);
+  }
+});
+
 test("editor discovers complete bin names and suggests structured sources without losing saved choices", () => {
   const hass: HomeAssistant = { connection: {}, config: { time_zone: "UTC" }, callApi: async <T>() => [] as T,
     states: {

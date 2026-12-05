@@ -3,7 +3,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import type { CardConfig, HomeAssistant, ScheduleSnapshot, TypeOverride } from "./types.ts";
 import { availableBins, binName, calendarSensorSwaps, collectionOverride, swapCalendarSource, matchesCollection, overrideInheritance, sourceName, suggestedSources } from "./collections.ts";
 import { sensorEvents } from "./adapters.ts";
-import { sourceIds, validateConfig } from "./config.ts";
+import { sourceIds, validPicture, validateConfig } from "./config.ts";
 import { ScheduleController } from "./controller.ts";
 import { editorStrings, type EditorStrings } from "./editor-strings.ts";
 import { editorStyles } from "./editor-styles.ts";
@@ -106,6 +106,13 @@ export class WastePickupPlannerEditor extends LitElement {
     input.value = locale ?? "";
     if (locale !== this.config?.locale) this.changed({ locale });
   }
+  private changePicture(index: number, input: HTMLInputElement, t: EditorStrings): void {
+    const picture = input.value.trim();
+    input.setCustomValidity(picture && !validPicture(picture) ? t.invalidPicture : "");
+    if (!input.reportValidity()) return;
+    input.value = picture;
+    this.override(index, { picture: picture || undefined });
+  }
   private editPanel(t: EditorStrings, bins: ReturnType<typeof availableBins>, choices: ReturnType<typeof availableBins>, namingChoices: Parameters<typeof binName>[1]) {
     const index = this.editing;
     if (index === undefined || !this.config!.overrides?.[index]) return nothing;
@@ -125,6 +132,14 @@ export class WastePickupPlannerEditor extends LitElement {
         @input=${(e: Event) => this.override(index, { color: (e.target as HTMLInputElement).value })} /></label>
       <p>${o.color ? `${t.localColorStatus}: ${o.color}` : colorStatus}</p>
       ${o.color ? html`<button @click=${() => this.override(index, { color: undefined })}>${inherited?.color ? t.resetInherited : t.resetIntegration}</button>` : nothing}
+      ${this.config!.type.includes("badge") ? nothing : html`
+        <label>${t.binPicture}<input type="text" inputmode="url"
+          .value=${o.picture ?? ""} placeholder=${inherited?.picture ?? "/local/bins/paper.png"}
+          aria-describedby=${`bin-picture-help-${index}`}
+          @input=${(e: Event) => (e.currentTarget as HTMLInputElement).setCustomValidity("")}
+          @change=${(e: Event) => this.changePicture(index, e.currentTarget as HTMLInputElement, t)}
+        ></label>
+        <p id=${`bin-picture-help-${index}`}>${t.pictureHelp}</p>`}
       <label class="check"><input type="checkbox" .checked=${o.hidden ?? inherited?.hidden ?? false}
         @change=${(e: Event) => this.override(index, { hidden: (e.target as HTMLInputElement).checked })} />${t.hide}</label>
       <details><summary>${t.matching}</summary>
@@ -164,7 +179,7 @@ export class WastePickupPlannerEditor extends LitElement {
             if (exact >= 0) this.editing = exact;
             else { this.changed({ overrides: [...overrides, { type: bin.typeId ?? bin.label, source: bin.sourceId, label: bin.label }] }); this.editing = overrides.length; }
           }}><span class="swatch" aria-hidden="true" style=${styleMap({ "--waste-type-color": effective?.color ?? bin.color })}></span>
-          <span class="bin-copy"><strong>${name}</strong><small>${sourceName(this.ha, bin.sourceId, sources)} · ${effective?.hidden ? t.hidden : effective?.hidden !== undefined || effective?.color || effective?.name || effective?.icon ? t.local : t.integration}</small></span><span aria-hidden="true">✎</span></button>
+          <span class="bin-copy"><strong>${name}</strong><small>${sourceName(this.ha, bin.sourceId, sources)} · ${effective?.hidden ? t.hidden : effective?.hidden !== undefined || effective?.color || effective?.name || effective?.icon || effective?.picture ? t.local : t.integration}</small></span><span aria-hidden="true">✎</span></button>
           ${exact >= 0 && this.editing === exact ? this.editPanel(t, bins, choices, namingChoices) : nothing}`;
       })}${unmatched.map(({ o, index }, manualIndex) => html`<button class="bin-row" aria-pressed=${this.editing === index} @click=${() => { this.editing = index; }}>
         <span class="bin-copy"><strong>${binName(manualChoices[manualIndex], namingChoices)}</strong><small>${o.source ? sourceName(this.ha, o.source, sources) : t.matching}</small></span><span aria-hidden="true">✎</span></button>

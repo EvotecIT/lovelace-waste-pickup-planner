@@ -246,6 +246,17 @@ export const styles = css`
     width: 100%;
     height: 100%;
   }
+  .bin-picture {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center bottom;
+    visibility: hidden;
+  }
+  .bin-picture[data-loaded] { visibility: visible; }
+  .bin-picture[data-loaded] + svg { visibility: hidden; }
   .group {
     display: flex;
     gap: 16px;
