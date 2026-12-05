@@ -1,8 +1,10 @@
 import { html, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import { styleMap } from "lit/directives/style-map.js";
 import { addDays, dateDetail, dateLabel, rowDateLabel, shortDate, spokenRowDate, type CollectionMoment } from "./dates.ts";
 import { strings } from "./strings.ts";
 import { artworkColor } from "./schedule.ts";
+import { validPicture } from "./config.ts";
 import type { CollectionEvent, DateGroup } from "./types.ts";
 
 /** Hex or rgb() colours as [r, g, b]; anything else (a name, a variable) is unknown. */
@@ -61,6 +63,11 @@ export const bins = (events: CollectionEvent[]) =>
           class="bin"
           style=${styleMap({ "--waste-type-color": artworkColor(e) })}
         >
+          ${validPicture(e.picture) ? keyed(e.picture, html`<img class="bin-picture" src=${e.picture}
+            alt="" decoding="async"
+            @load=${(event: Event) => (event.currentTarget as HTMLImageElement).setAttribute("data-loaded", "")}
+            @error=${(event: Event) => (event.currentTarget as HTMLImageElement).removeAttribute("data-loaded")}
+          >`) : nothing}
           <svg viewBox="0 0 52 88" fill="none">
             <path d="M9 22h34l-4 55H14z" fill="currentColor" />
             <path d="M14 25h6l2 48h-5z" fill="white" opacity=".16" />

@@ -4,6 +4,20 @@ export const validColor = (value: unknown): value is string =>
   typeof value === "string" && /^#[\da-f]{6}$/i.test(value);
 export const validIcon = (value: unknown): value is string =>
   typeof value === "string" && /^mdi:[a-z0-9-]+$/.test(value);
+
+export function validPicture(value: unknown): value is string {
+  if (typeof value !== "string" || !value.startsWith("/local/") || /[?#]/.test(value))
+    return false;
+  try {
+    const segments = value.slice("/local/".length).split("/").map(segment => decodeURIComponent(segment));
+    const filename = segments[segments.length - 1];
+    return segments.every(segment =>
+      segment && segment !== "." && segment !== ".." && !/[\\/%\u0000-\u001f\u007f]/.test(segment)
+    ) && /\.(avif|gif|jpe?g|png|webp)$/i.test(filename);
+  } catch {
+    return false;
+  }
+}
 export function sourceIds(config: CardConfig): string[] {
   return [
     ...new Set(config.entities ?? (config.entity ? [config.entity] : [])),
@@ -73,6 +87,8 @@ export function validateConfig(value: CardConfig): CardConfig {
         throw new Error(
           "Invalid type override. Use an exact type ID or name, mdi icon, and #RRGGBB color.",
         );
+      if (item.picture !== undefined && !validPicture(item.picture))
+        throw new Error("Use a local picture path such as /local/bins/paper.png.");
     }
   }
   if (value.tap_action) {

@@ -20,7 +20,7 @@ Municipality parsing, aliases, canonical type identity and fetch lifecycle remai
 
 A present `upcoming` list is authoritative, including an empty list. Unsupported sensor detail formats produce an actionable message. Unknown-state sensors with a valid empty structured list are empty, not unavailable. An explicitly unavailable entity is not treated as a successful empty response.
 
-Malformed sensor records make that source unavailable rather than showing a falsely complete schedule. Record counts are bounded; complete labels are preserved and dates, colors and icons are validated. The adapter accepts only `#RRGGBB` colors and `mdi:…` icons. It ignores provider image URLs; optional bin illustrations are bundled inline SVG.
+Malformed sensor records make that source unavailable rather than showing a falsely complete schedule. Record counts are bounded; complete labels are preserved and dates, colors and icons are validated. The adapter accepts only `#RRGGBB` colors and `mdi:…` icons. It ignores provider image URLs.
 
 Each explicitly selected entity is a separate source. Deduplication uses source, date, category ID, complete provider label, and appearance metadata. A category ID alone does not identify a provider bin. Identical records deduplicate while differently named bins in one category remain separate. No registry discovery is performed. Users select one authoritative sensor/calendar per address; the editor suggests structured sensor states and calendars, retaining existing selections so unsupported saved sensors can be corrected.
 
@@ -46,7 +46,7 @@ Overview tiles use source, category and original provider label for identity, in
 
 The editor discovers sensor bins before overrides and calendar bins through the shared controller with overrides disabled, so hiding a calendar bin does not remove its editing control. Source, range, connection and timezone changes fence old reads. Only one bin panel opens at a time; broader category settings retain their existing inheritance. A selected calendar shows a short note that its bins stay neutral; when a structured sensor shares the calendar's device, or sits on its own device linked to the calendar's (Waste Collection Schedule's per-sensor device pages), the note offers to replace the calendar with that sensor. Dutch, English and Polish labels cover the editor, card and badge. Other languages use English labels and locale-specific formatting.
 
-Artwork is optional and decorative. Source/customized colors and explicit card overrides can color a bin. A `default` color may style the corresponding collection icon, but its bin remains neutral. Missing colors also remain neutral.
+Artwork is optional and decorative. Source/customized colors and explicit card overrides can color a bin. A `default` color may style the corresponding collection icon, but its bin remains neutral. Missing colors also remain neutral. An optional `picture` override follows the same scope inheritance as other bin settings. Pictures use same-origin raster files under `/local/` and replace built-in artwork in Hero and Overview after they load.
 
 HA theme variables control card surface, text, border, radius, shadow and primary action color. Layouts wrap long names; interactive controls have a minimum 44px target. The native HTML dialog supplies modal focus handling and Escape dismissal. Urgency appears in localized text.
 

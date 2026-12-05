@@ -165,7 +165,7 @@ Both components have visual editors. Advanced YAML uses the same options:
 | `evening_hour` | `18` | Home-clock hour (0–23) from which the card says “Put out tonight” for tomorrow's bins, and the badge does too |
 | `show_strip` | `true` in hero and overview; `false` otherwise | A strip of the next 14 days with a dot per bin in its colour, so the collection rhythm shows at a glance |
 | `locale` | HA language | Optional language code such as `nl`, `nl-BE` or `en-GB` |
-| `overrides` | — | Exact collection names/IDs, display names, icons, colors, visibility |
+| `overrides` | — | Exact collection names/IDs, display names, icons, colors, local pictures, visibility |
 | `tap_action.action` | `details` | `details`, `more-info`, `navigate`, or `none`; in `compact`, `hero`, `schedule` and `wall`, tapping anywhere on the card runs it, and `overview` keeps a button because its bin tiles are buttons too |
 | `tap_action.navigation_path` | — | Local dashboard path for `navigate` |
 
@@ -198,6 +198,7 @@ overrides:
     name: Food and garden
     color: '#9A6C45'
     icon: mdi:leaf
+    picture: /local/bins/food-and-garden.webp
   - type: Payment reminder
     hidden: true
 ```
@@ -217,6 +218,10 @@ overrides:
 Specific bin settings take precedence over broader category settings, per field. Within the same scope, the first matching override wins. A local card color takes precedence over the integration's effective color; removing it inherits the broader card override, if present, otherwise the integration color. The integration owns provider and shared category defaults.
 
 Bin artwork uses provider/customized color metadata or an explicit override. Category-default colors may color an icon, but never claim the color of your physical bin. Calendar-only sources have neutral bins unless you configure overrides.
+
+To use your own bin picture, put the image in Home Assistant's `config/www` folder, then enter its `/local/` path under **Bins → Edit bin → Bin picture**. For example, `config/www/bins/paper.png` is available at `/local/bins/paper.png`. Home Assistant serves these files without requiring sign-in. [Home Assistant file hosting](https://www.home-assistant.io/integrations/http/#hosting-files)
+
+Enable **Show bin artwork** in Hero or Overview. The card accepts PNG, JPEG, WebP, GIF, and AVIF files. If a picture cannot load, the built-in illustration appears. Clear the path to inherit any category picture.
 
 ## Themes and unavailable sources
 

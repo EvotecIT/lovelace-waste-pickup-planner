@@ -26,6 +26,7 @@ export function projectEvents(
         color: override?.color ?? event.color,
         colorSource: override?.color ? "customize" : event.colorSource,
         icon: override?.icon ?? event.icon,
+        ...(override?.picture ? { picture: override.picture } : {}),
       });
   }
   return [...unique.values()].sort(collectionOrder(config.locale));

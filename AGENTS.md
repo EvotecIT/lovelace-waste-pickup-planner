@@ -49,7 +49,8 @@ it from the repository and CI fails if `npm run pack` leaves a diff.
 - Respect the Home Assistant home timezone, all-day calendar dates, themes and
   locale. Keep empty, unavailable and stale schedules distinct.
 - Treat configuration as untrusted: no HTML or template evaluation and no
-  external asset requests. Only `#RRGGBB` colours and `mdi:` icons are accepted.
+  external asset requests. Colors use `#RRGGBB`, icons use `mdi:`, and custom
+  bin pictures use raster images under Home Assistant's `/local/` path.
 
 ## Gotchas
 

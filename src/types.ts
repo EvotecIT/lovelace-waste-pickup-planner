@@ -25,6 +25,7 @@ export interface CollectionEvent {
   originalLabel?: string;
   typeId?: string;
   icon?: string;
+  picture?: string;
   color?: string;
   colorSource?: "source" | "customize" | "default";
 }
@@ -35,6 +36,7 @@ export interface TypeOverride {
   name?: string;
   color?: string;
   icon?: string;
+  picture?: string;
   hidden?: boolean;
 }
 export interface CardConfig {
