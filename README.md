@@ -130,7 +130,7 @@ type: custom:waste-pickup-planner-badge
 entity: sensor.waste_schedule
 ```
 
-Visible date groups show up to six complete collection names and an overflow count. The default action opens the full schedule for the configured date range, in pages of 100 collections. The dialog supports keyboard navigation and Escape to close. The card includes Dutch, English and Polish labels. Dates follow the selected language and Home Assistant’s home timezone.
+Visible date groups show up to six complete collection names and an overflow count. The default action opens the full schedule for the configured date range, in pages of 100 collections. The dialog supports keyboard navigation and Escape to close. The card, badge, and visual editors include Dutch, English, German, and Polish labels. Dates follow the selected language and Home Assistant’s home timezone.
 
 For an overview with a tinted header and tighter spacing:
 

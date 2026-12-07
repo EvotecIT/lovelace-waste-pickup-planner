@@ -4,7 +4,7 @@ import { ScheduleController } from "./controller.ts";
 import { dateLabel, headline, homeDate, homeHour, updateLabel } from "./dates.ts";
 import { groupEvents } from "./schedule.ts";
 import { groupRows, nextCollection, strip, wall } from "./presentation.ts";
-import { strings, sourceMessage } from "./strings.ts";
+import { collectionCount, strings, sourceMessage } from "./strings.ts";
 import { styles } from "./styles.ts";
 import { createEditor } from "./ha-editor.ts";
 import { binKey, collectionOrder, sourceName, suggestedSources } from "./collections.ts";
@@ -211,7 +211,7 @@ export class WastePickupPlannerCard extends LitElement {
             : t.loading;
     const names = next
       ? next.events.length > 2
-        ? `${new Intl.NumberFormat(locale).format(next.events.length)} ${t.collections}`
+        ? collectionCount(next.events.length, locale)
         : next.events.map((e) => e.label).join(" · ")
       : message;
     const moment = lead?.moment ?? "upcoming";
