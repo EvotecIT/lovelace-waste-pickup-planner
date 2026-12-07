@@ -43,7 +43,7 @@ test("source failures retain actionable reasons without upstream error text and 
   const issue = snapshot!.messages[0];
   assert.equal(sourceMessage(issue, "en"), "calendar.failed: Could not load this source. Check the entity and connection in Home Assistant.");
   assert.equal(sourceMessage(issue, "pl-PL"), "calendar.failed: Nie udało się wczytać źródła. Sprawdź encję i połączenie w Home Assistant.");
-  assert.equal(sourceMessage(issue, "de"), sourceMessage(issue, "en"));
+  assert.equal(sourceMessage(issue, "de"), "calendar.failed: Die Quelle konnte nicht geladen werden. Prüfe die Entität und die Verbindung in Home Assistant.");
 });
 test("generic v2 preserves complete comma-containing names; v3 preserves source metadata", () => {
   const result = sensorEvents(

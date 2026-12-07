@@ -15,7 +15,7 @@ const en = {
   unavailable: "Schedule unavailable",
   stale: "Some sources are unavailable. Dates may be out of date.",
   staleBadge: "Out of date",
-  collections: "collections",
+  collections: (formatted: string, _plural: Intl.LDMLPluralRule) => `${formatted} collections`,
   updated: "Provider updated",
   details: "View schedule",
   manageBins: "Manage bins",
@@ -35,6 +35,40 @@ const en = {
   sourceInvalid: "Invalid collection records. Check the source integration.",
   sourceLoadFailed: "Could not load this source. Check the entity and connection in Home Assistant.",
 };
+const de: typeof en = {
+  title: "Müllabfuhr",
+  next: "Nächste Abholung",
+  putOutTonight: "Heute Abend rausstellen",
+  collectedTomorrow: "Wird morgen abgeholt",
+  comingDays: "Nächste Tage",
+  schedule: "Abfuhrkalender",
+  close: "Schließen",
+  loading: "Abfuhrkalender wird geladen…",
+  empty: "Keine Abholungen in diesem Zeitraum",
+  partialEmpty: "Keine Abholtermine aus den verfügbaren Quellen",
+  unavailable: "Abfuhrkalender nicht verfügbar",
+  stale: "Einige Quellen sind nicht verfügbar. Die Termine sind möglicherweise veraltet.",
+  staleBadge: "Veraltet",
+  collections: (formatted) => `${formatted} Abholungen`,
+  updated: "Quelle aktualisiert",
+  details: "Abfuhrkalender anzeigen",
+  manageBins: "Tonnen verwalten",
+  today: "Heute",
+  more: "weitere",
+  previousPage: "Vorherige Seite",
+  nextPage: "Nächste Seite",
+  yourBins: "Deine Tonnen",
+  upcoming: "Anstehende Abholungen",
+  clearFilter: "Alle Tonnen anzeigen",
+  filterHint: "Wähle eine Tonne aus, um die Abholtermine zu filtern",
+  ready: "Abfuhrkalender verfügbar",
+  sources: "Quellen",
+  binPage: "Seiten der Tonnenübersicht",
+  sourceUnavailable: "Quelle nicht verfügbar. Prüfe die Entität in Home Assistant.",
+  sourceUnsupported: "Wähle einen Sensor mit Generic-Details oder einen Kalender aus.",
+  sourceInvalid: "Ungültige Abholdaten. Prüfe die Integration der Quelle.",
+  sourceLoadFailed: "Die Quelle konnte nicht geladen werden. Prüfe die Entität und die Verbindung in Home Assistant.",
+};
 const pl: typeof en = {
   title: "Odbiór odpadów",
   next: "Najbliższy odbiór",
@@ -49,7 +83,7 @@ const pl: typeof en = {
   unavailable: "Harmonogram niedostępny",
   stale: "Niektóre źródła są niedostępne. Terminy mogą być nieaktualne.",
   staleBadge: "Nieaktualne",
-  collections: "frakcje",
+  collections: (formatted, plural) => `${formatted} ${plural === "few" ? "frakcje" : "frakcji"}`,
   updated: "Aktualizacja źródła",
   details: "Zobacz harmonogram",
   manageBins: "Zarządzaj pojemnikami",
@@ -83,7 +117,7 @@ const nl: typeof en = {
   unavailable: "Inzamelschema niet beschikbaar",
   stale: "Sommige bronnen zijn niet beschikbaar. De datums kunnen verouderd zijn.",
   staleBadge: "Verouderd",
-  collections: "inzamelingen",
+  collections: (formatted) => `${formatted} inzamelingen`,
   updated: "Bron bijgewerkt",
   details: "Bekijk het inzamelschema",
   manageBins: "Containers beheren",
@@ -103,8 +137,16 @@ const nl: typeof en = {
   sourceInvalid: "Ongeldige inzamelgegevens. Controleer de bronintegratie.",
   sourceLoadFailed: "Kan deze bron niet laden. Controleer de entiteit en de verbinding in Home Assistant.",
 };
-const catalogs = new Map([["nl", nl], ["pl", pl]]);
+const catalogs = new Map([["de", de], ["nl", nl], ["pl", pl]]);
 export const strings = (locale: string): typeof en => localized(locale, catalogs, en);
+
+/** Badge summary for three or more same-day collections. */
+export function collectionCount(count: number, locale: string): string {
+  return strings(locale).collections(
+    new Intl.NumberFormat(locale).format(count),
+    new Intl.PluralRules(locale).select(count),
+  );
+}
 
 export const sourceMessage = (issue: SourceIssue, locale: string): string =>
   `${issue.source}: ${strings(locale)[issue.reason]}`;
